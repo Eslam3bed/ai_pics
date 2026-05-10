@@ -5,12 +5,14 @@
     "category": "editorial",
     "ratio": "9:16",
     "thumbnail": "https://images.media.io/ai-effects/chatgpt-images-2-0-prompts-3.png",
-    "prompt": "Transform this photo into a editorial magazine spread with Arabic handwritten annotations and doodles throughout. Add handwritten Arabic margin notes along the sides, small playlist entries written in Arabic script in the corners, quick sketches of a perfume bottle, and casual doodle elements like stars, arrows, and underlines. The annotations should look authentic and personal, as if someone was journaling in a fashion magazine. Keep the main subject sharp and clear while the annotations layer over and around it naturally. Use a slightly desaturated, editorial color grade.",
+    "prompt": "Take the photo I uploaded and add aesthetic handwritten annotations around the subject in Arabic.\n\nAdd a mix of:\n\nShort captions and small notes pointing to the subject's outfit, accessories, hair, and overall mood\n\n2–3 thin arrows or curved lines connecting notes to specific parts of the photo\n\nA few small doodles (tiny stars, hearts, dots, simple sketches)\n\nOne or two longer journal-style sentences in the empty space, like a diary entry\n\nA coffee stain doodle in one corner\n\nA mini playlist tracklist in another corner\n\nA perfume bottle or book sketch near the collar area\n\nColor callout notes with arrows (e.g., \"this shade >>\")\n\nMood/vibe labels in small decorative frames\n\nSmall numbered lists or bullet points as margin notes\n\n\nStyle direction:\n\nUse a thin, hand-drawn pen line in soft white, cream, or light pink, with very light shadows so the writing feels like it was actually drawn on a printed photo\n\nKeep the handwriting natural and slightly imperfect, but neat — not childish, not chaotic\n\nUse modern, minimal Arabic handwriting (think Naskh or a soft modern script)\n\nPlace annotations in the empty/negative space around the subject — never cover the face\n\n\nThe Arabic text should feel modern, minimal, and aesthetically pleasing — similar to lifestyle magazines or café journals.\n\nKeep the subject's face, skin tone, outfit, and original lighting completely unchanged. Add a soft warm grain so the final image looks like a printed magazine page.\n\nOutput a single finished image with the handwritten annotations already embedded.\n\nMake sure the final image is in a 9:16 aspect ratio.",
     "suggestions": [
-      "Add more doodles",
-      "More handwriting",
-      "Editorial color grade",
-      "Add perfume sketches"
+      "Add a coffee stain doodle in the corner",
+      "Include a mini playlist tracklist",
+      "Add perfume bottle sketch near collar",
+      "Write a short poetry line in the margin",
+      "Add mood labels in decorative frames",
+      "Include small numbered style tips"
     ],
     "builtIn": true
   },
