@@ -3,15 +3,11 @@ import { configStatus } from '../config.js';
 
 const router = Router();
 
-router.get('/', (req: Request, res: Response) => {
-  const status = configStatus.valid ? 'ok' : 'misconfigured';
-
-  res.status(configStatus.valid ? 200 : 503).json({
-    status,
+router.get('/', (_req: Request, res: Response) => {
+  res.json({
+    status: configStatus.valid ? 'ok' : 'misconfigured',
     errors: configStatus.errors,
-    envFile: configStatus.valid
-      ? undefined
-      : 'Copy .env.example to .env and fill in the required values',
+    envFile: '.env.example is available in the project root. Copy it to .env and fill in your values.',
     vars: configStatus.vars,
   });
 });
