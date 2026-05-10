@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const UPLOAD_DIR = path.resolve(__dirname, '../../uploads');
+export const UPLOAD_DIR = path.resolve(__dirname, '../uploads');
 
 interface EnvVarInfo {
   name: string;

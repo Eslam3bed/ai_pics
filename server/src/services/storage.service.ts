@@ -7,7 +7,7 @@ export function keyToFilePath(key: string): string {
 }
 
 export function keyToUrl(key: string): string {
-  return `/uploads/${key}`;
+  return `/api/upload/serve/${key}`;
 }
 
 export async function saveFile(

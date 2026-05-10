@@ -8,6 +8,7 @@ import { DropZone } from '../components/ui/DropZone';
 import { Spinner } from '../components/ui/Spinner';
 import { TemplateGallery } from '../components/templates/TemplateGallery';
 import { SuggestionPicker } from '../components/templates/SuggestionPicker';
+import { ProgressiveImage } from '../components/images/ProgressiveImage';
 
 type WizardStep = 'gallery' | 'upload' | 'suggest' | 'result';
 
@@ -111,10 +112,9 @@ export function OnboardingWizard({ templates, onComplete, onGoToWorkspace }: Onb
 
       setProgress(100);
       setBlurLevel(0);
-      setProgressLabel('Done!');
+      setProgressLabel('Your image is ready!');
       setResult(generated);
       setGenerating(false);
-      onComplete(generated);
     } catch (err) {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -344,15 +344,21 @@ export function OnboardingWizard({ templates, onComplete, onGoToWorkspace }: Onb
           className="relative w-full rounded-2xl overflow-hidden bg-bg-tertiary border border-border"
           style={{ aspectRatio: '9 / 16' }}
         >
-          {/* Result image (blurred until done) */}
-          {result && (
-            <img
+          {/* Result image — progressive loading when done, blurred placeholder during generation */}
+          {result && !generating ? (
+            <ProgressiveImage
               src={result.imageUrl}
               alt="Generated"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+          ) : result && generating ? (
+            <img
+              src={result.imageUrl}
+              alt="Generating"
               className="absolute inset-0 w-full h-full object-cover transition-all duration-700"
               style={{ filter: `blur(${blurLevel}px)`, transform: blurLevel > 0 ? 'scale(1.1)' : 'scale(1)' }}
             />
-          )}
+          ) : null}
 
           {/* Shimmer overlay while generating */}
           {generating && (

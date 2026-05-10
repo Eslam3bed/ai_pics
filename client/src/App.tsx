@@ -58,7 +58,8 @@ export default function App() {
   }, []);
 
   const handleComplete = (_result: GenerateResult) => {
-    setSuccessModal({ open: true, type: 'saved' });
+    // Don't show modal automatically — let the user preview the image first
+    // Modal is triggered explicitly by Save/Download buttons in the wizard
     showToast('Image generated successfully!', 'success');
   };
 
