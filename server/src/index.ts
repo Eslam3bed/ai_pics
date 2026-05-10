@@ -1,0 +1,50 @@
+import express from 'express';
+import cors from 'cors';
+import path from 'path';
+import fs from 'fs/promises';
+import { config, configStatus, UPLOAD_DIR } from './config.js';
+import { envGuard } from './middleware/env-guard.js';
+import { errorHandler } from './middleware/error.js';
+import healthRouter from './routes/health.js';
+
+const app = express();
+
+// Middlewares
+app.use(cors());
+app.use(express.json({ limit: '50mb' }));
+
+// Ensure upload dir exists
+await fs.mkdir(UPLOAD_DIR, { recursive: true });
+
+// Health route (before env-guard so it works even when misconfigured)
+app.use('/health', healthRouter);
+
+// Env guard for all /api routes
+app.use('/api', envGuard);
+
+// Static file serving for uploads with 3-day cache
+app.use(
+  '/uploads',
+  express.static(UPLOAD_DIR, {
+    maxAge: 3 * 24 * 60 * 60 * 1000, // 3 days in ms
+  }),
+);
+
+// Error handler
+app.use(errorHandler);
+
+// Warn if misconfigured
+if (!configStatus.valid) {
+  console.warn('[server] WARNING: Server is misconfigured. Missing env vars:');
+  configStatus.errors.forEach((e) => console.warn(' -', e));
+  console.warn('[server] Visit /health for details.');
+}
+
+app.listen(config.port, () => {
+  console.log(`[server] Listening on http://localhost:${config.port}`);
+  if (configStatus.valid) {
+    console.log(`[server] AI provider: ${config.aiProvider}`);
+  }
+});
+
+export default app;
