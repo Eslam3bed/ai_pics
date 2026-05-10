@@ -6,6 +6,7 @@ import { config, configStatus, UPLOAD_DIR } from './config.js';
 import { envGuard } from './middleware/env-guard.js';
 import { errorHandler } from './middleware/error.js';
 import healthRouter from './routes/health.js';
+import uploadRouter from './routes/upload.js';
 
 const app = express();
 
@@ -21,6 +22,9 @@ app.use('/health', healthRouter);
 
 // Env guard for all /api routes
 app.use('/api', envGuard);
+
+// API routes (after env-guard, before static serve)
+app.use('/api/upload', uploadRouter);
 
 // Static file serving for uploads with 3-day cache
 app.use(
