@@ -1,20 +1,30 @@
-import { GoogleGenerativeAI, type Part, type Content } from '@google/generative-ai';
+import { VertexAI } from '@google-cloud/vertexai';
 import { config } from '../config.js';
 import type { ImageProvider } from './provider.factory.js';
 
 export class GeminiService implements ImageProvider {
-  private genAI: GoogleGenerativeAI;
+  private vertexAI: VertexAI;
 
   constructor() {
-    this.genAI = new GoogleGenerativeAI(config.geminiApiKey!);
+    const projectId = config.geminiProjectId;
+    if (!projectId) {
+      throw new Error('GEMINI_PROJECT_ID is required for Gemini provider');
+    }
+
+    // Uses Application Default Credentials (ADC) automatically
+    // No API key needed - just run `gcloud auth application-default login`
+    this.vertexAI = new VertexAI({
+      project: projectId,
+      location: 'us-central1',
+    });
   }
 
   async generate(prompt: string, referenceImage?: Buffer): Promise<Buffer> {
-    const model = this.genAI.getGenerativeModel({
+    const model = this.vertexAI.getGenerativeModel({
       model: 'gemini-2.0-flash-exp',
     });
 
-    const parts: Part[] = [];
+    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
 
     if (referenceImage) {
       parts.push({
@@ -27,16 +37,14 @@ export class GeminiService implements ImageProvider {
 
     parts.push({ text: prompt });
 
-    const contents: Content[] = [{ role: 'user', parts }];
+    const response = await model.generateContent({
+      contents: [{ role: 'user', parts }],
+      generationConfig: {
+        responseModalities: ['IMAGE', 'TEXT'],
+      } as Record<string, unknown>,
+    });
 
-    const generationConfig = {
-      responseModalities: ['image', 'text'],
-    };
-
-    // @ts-expect-error responseModalities is not yet typed in the SDK
-    const response = await model.generateContent({ contents, generationConfig });
-
-    const candidates = response.response.candidates;
+    const candidates = response.response?.candidates;
     if (!candidates || candidates.length === 0) {
       throw new Error('No candidates returned from Gemini');
     }

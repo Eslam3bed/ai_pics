@@ -30,10 +30,12 @@ function validateEnv(): ConfigStatus {
         vars.push('OPENAI_API_KEY=***');
       }
     } else if (provider === 'gemini') {
-      if (!process.env.GEMINI_API_KEY) {
-        errors.push('GEMINI_API_KEY is required when AI_PROVIDER=gemini');
-      } else {
+      // GEMINI_API_KEY is optional — Vertex AI SDK uses ADC (Application Default Credentials)
+      // Just run: gcloud auth application-default login
+      if (process.env.GEMINI_API_KEY) {
         vars.push('GEMINI_API_KEY=***');
+      } else {
+        vars.push('GEMINI_API_KEY=(using ADC)');
       }
       if (!process.env.GEMINI_PROJECT_ID) {
         errors.push('GEMINI_PROJECT_ID is required when AI_PROVIDER=gemini');

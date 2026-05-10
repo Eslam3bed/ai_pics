@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ES Picture - AI Image Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg-primary: #09090d;
+    --bg-secondary: #111118;
+    --bg-tertiary: #1a1a26;
+    --bg-card: #13131c;
+    --bg-hover: #1c1c2c;
+    --bg-elevated: #1e1e2e;
+    --border: #232336;
+    --border-subtle: #1c1c2e;
+    --border-focus: #6c5ce7;
+    --text-primary: #eae8f2;
+    --text-secondary: #908caa;
+    --text-muted: #5c587a;
+    --accent: #6c5ce7;
+    --accent-hover: #7c6ef7;
+    --accent-glow: rgba(108, 92, 231, 0.25);
+    --accent-soft: rgba(108, 92, 231, 0.08);
+    --success: #00d2a0;
+    --success-soft: rgba(0, 210, 160, 0.1);
+    --warning: #ffb86c;
+    --danger: #ff6b81;
+    --gradient-1: linear-gradient(135deg, #6c5ce7, #a855f7);
+    --gradient-2: linear-gradient(135deg, #6c5ce7 0%, #a855f7 50%, #ec4899 100%);
+    --gradient-glass: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(168,85,247,0.05));
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --shadow-lg: 0 16px 48px rgba(0,0,0,0.5);
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ═══════════════════════════════════════════
+     VIEW MANAGEMENT
+     ═══════════════════════════════════════════ */
+  .view { display: none; min-height: 100dvh; }
+  .view.active { display: flex; flex-direction: column; }
+
+  /* Shared */
+  .btn {
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+    font-family: var(--font);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+  }
+  .btn-ghost {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .btn-ghost:hover { color: var(--text-primary); border-color: var(--accent); }
+  .btn-accent {
+    background: var(--gradient-1);
+    color: white;
+  }
+  .btn-accent:hover { box-shadow: 0 4px 20px var(--accent-glow); transform: translateY(-1px); }
+  .btn-accent:active { transform: translateY(0); }
+  .btn-success {
+    background: var(--success-soft);
+    border: 1px solid rgba(0,210,160,0.3);
+    color: var(--success);
+  }
+  .btn-success:hover { background: rgba(0,210,160,0.18); }
+  .btn-lg { padding: 14px 32px; font-size: 15px; border-radius: var(--radius-md); }
+  .btn-icon {
+    width: 40px; height: 40px; padding: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .back-btn {
+    position: absolute;
+    top: 16px; left: 16px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .back-btn:hover { color: var(--text-primary); border-color: var(--accent); background: var(--bg-hover); }
+
+  .step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: var(--transition);
+  }
+  .step-dot.active { background: var(--accent); width: 28px; border-radius: 4px; }
+  .step-dot.done { background: var(--success); }
+
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shimmer-bg {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes confettiPop {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ═══════════════════════════════════════════
+     STEP 1: TEMPLATE GALLERY
+     ═══════════════════════════════════════════ */
+  .gallery-view { background: var(--bg-primary); }
+
+  .gallery-header {
+    padding: 32px 24px 0;
+    text-align: center;
+  }
+
+  .gallery-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .gallery-logo .mark {
+    width: 42px; height: 42px;
+    background: var(--gradient-1);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; color: #fff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+  .gallery-logo .wordmark {
+    font-size: 24px; font-weight: 800; letter-spacing: -0.5px;
+  }
+
+  .gallery-header h1 {
+    font-size: clamp(24px, 5vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    background: var(--gradient-2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gallery-header p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    max-width: 440px;
+    margin: 0 auto;
+    line-height: 1.55;
+  }
+
+  .category-bar {
+    display: flex;
+    gap: 8px;
+    padding: 24px 24px 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .category-bar::-webkit-scrollbar { display: none; }
+
+  .cat-chip {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+    font-family: var(--font);
+  }
+  .cat-chip:hover { border-color: var(--accent); color: var(--text-primary); }
+  .cat-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 16px 20px 100px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .tpl-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+  .tpl-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(108, 92, 231, 0.15);
+  }
+  .tpl-card .tpl-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+    background: var(--bg-tertiary);
+    transition: transform 0.4s ease;
+  }
+  .tpl-card:hover .tpl-img { transform: scale(1.03); }
+
+  .tpl-card .tpl-label { padding: 12px 14px; }
+  .tpl-card .tpl-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tpl-card .tpl-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .tpl-card .tpl-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* Hover overlay on card */
+  .tpl-card::after {
+    content: 'Use Template';
+    position: absolute;
+    inset: 0;
+    background: rgba(108, 92, 231, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    border-radius: var(--radius-lg);
+  }
+  .tpl-card:hover::after { opacity: 1; }
+
+  /* ═══════════════════════════════════════════
+     STEP 2: UPLOAD
+     ═══════════════════════════════════════════ */
+  .upload-view {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .upload-container {
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+  }
+
+  .selected-template-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--gradient-glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 28px;
+    text-align: left;
+    backdrop-filter: blur(8px);
+  }
+  .selected-template-banner img {
+    width: 52px; height: 52px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    border: 1px solid var(--border);
+  }
+  .selected-template-banner .stb-name { font-size: 14px; font-weight: 600; }
+  .selected-template-banner .stb-ratio { font-size: 12px; color: var(--text-muted); }
+  .selected-template-banner .stb-change {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: var(--transition);
+  }
+  .selected-template-banner .stb-change:hover { background: var(--accent-soft); }
+
+  .upload-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
+  .upload-subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 28px; }
+
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-xl);
+    padding: 60px 28px;
+    transition: var(--transition);
+    cursor: pointer;
+    position: relative;
+    background: var(--bg-secondary);
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 40px rgba(108,92,231,0.05);
+  }
+  .drop-zone-icon { font-size: 56px; margin-bottom: 16px; }
+  .drop-zone-text { font-size: 16px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+  .drop-zone-hint { font-size: 12px; color: var(--text-muted); }
+  .drop-zone-browse {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 11px 28px;
+    background: var(--gradient-1);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .upload-preview {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    margin-top: 28px;
+    animation: scaleIn 0.3s ease;
+  }
+  .upload-preview.visible { display: flex; }
+  .upload-preview img {
+    max-width: 220px;
+    max-height: 280px;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--border);
+    object-fit: contain;
+    box-shadow: var(--shadow);
+  }
+  .upload-preview .preview-actions {
+    display: flex;
+    gap: 12px;
+  }
+
+  /* ═══════════════════════════════════════════
+     STEP 3: SUGGESTIONS
+     ═══════════════════════════════════════════ */
+  .suggest-view {
+    align-items: center;
+    justify-content: flex-start;
+    padding: 48px 20px 100px;
+  }
+  .suggest-container { width: 100%; max-width: 560px; }
+  .suggest-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; text-align: center; letter-spacing: -0.3px; }
+  .suggest-subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 28px; text-align: center; }
+
+  .suggestion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .suggestion-chip {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .suggestion-chip:hover { border-color: var(--accent); background: var(--bg-hover); }
+  .suggestion-chip.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .suggestion-chip .sg-icon { font-size: 22px; flex-shrink: 0; }
+  .suggestion-chip .sg-text { font-size: 13px; line-height: 1.4; color: var(--text-secondary); flex: 1; }
+  .suggestion-chip.selected .sg-text { color: var(--text-primary); }
+  .suggestion-chip .sg-check {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0;
+    transition: var(--transition);
+  }
+  .suggestion-chip.selected .sg-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .prompt-preview-box {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-bottom: 24px;
+  }
+  .prompt-preview-box label {
+    display: block; font-size: 11px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 10px;
+  }
+  .prompt-preview-box textarea {
+    width: 100%; min-height: 110px;
+    background: transparent; border: none;
+    color: var(--text-primary); font-size: 13px;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    line-height: 1.65; resize: vertical; outline: none;
+  }
+
+  .suggest-actions {
+    display: flex; gap: 12px; justify-content: center;
+  }
+
+  /* ═══════════════════════════════════════════
+     STEP 4: RESULT
+     ═══════════════════════════════════════════ */
+  .result-view {
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px 100px;
+  }
+  .result-container {
+    width: 100%; max-width: 500px; text-align: center;
+  }
+  .result-title { font-size: 22px; font-weight: 700; margin-bottom: 24px; letter-spacing: -0.3px; }
+
+  .result-image-wrapper {
+    width: 100%;
+    aspect-ratio: 9/16;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-lg);
+  }
+  .result-image-wrapper img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: filter 0.6s ease-out, transform 0.6s ease-out;
+  }
+  .result-image-wrapper img.blurred {
+    filter: blur(20px);
+    transform: scale(1.05);
+  }
+  .result-image-wrapper .shimmer-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(108,92,231,0.06) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer-bg 1.5s infinite;
+    pointer-events: none;
+  }
+  .result-progress {
+    position: absolute;
+    bottom: 16px; left: 16px; right: 16px;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(16px);
+    padding: 12px 16px;
+    border-radius: 100px;
+    font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,0.85);
+  }
+  .result-progress .prog-bar {
+    flex: 1; height: 3px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 2px; overflow: hidden;
+  }
+  .result-progress .prog-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .result-actions-row {
+    display: flex; gap: 10px;
+    justify-content: center; flex-wrap: wrap;
+  }
+
+  /* ═══════════════════════════════════════════
+     WORKSPACE
+     ═══════════════════════════════════════════ */
+  .workspace-view { flex-direction: row; height: 100dvh; }
+
+  .ws-sidebar {
+    width: 320px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .ws-sidebar-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ws-sidebar-header .mark {
+    width: 32px; height: 32px;
+    background: var(--gradient-1);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 12px; color: #fff;
+  }
+  .ws-sidebar-header .title { font-size: 16px; font-weight: 700; }
+
+  .ws-tabs {
+    display: flex; padding: 10px 12px 0; gap: 4px;
+  }
+  .ws-tab {
+    flex: 1; padding: 9px;
+    background: none; border: none;
+    color: var(--text-muted); font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    transition: var(--transition);
+    font-family: var(--font);
+  }
+  .ws-tab.active { color: var(--text-primary); background: var(--bg-tertiary); }
+
+  .ws-sidebar-body {
+    flex: 1; overflow-y: auto; padding: 10px;
+  }
+  .ws-sidebar-body::-webkit-scrollbar { width: 3px; }
+  .ws-sidebar-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .ws-tpl-item {
+    display: flex; gap: 10px; padding: 10px;
+    border-radius: var(--radius-md); cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid transparent; margin-bottom: 4px;
+  }
+  .ws-tpl-item:hover { background: var(--bg-hover); border-color: var(--border); }
+  .ws-tpl-item.active { background: var(--bg-hover); border-color: var(--accent); }
+  .ws-tpl-item img {
+    width: 48px; height: 48px;
+    border-radius: 8px; object-fit: cover; flex-shrink: 0;
+  }
+  .ws-tpl-item .info { min-width: 0; }
+  .ws-tpl-item .info .name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .ws-tpl-item .info .desc {
+    font-size: 11px; color: var(--text-muted);
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4;
+  }
+
+  .ws-history-item {
+    padding: 12px; border-radius: var(--radius-md);
+    cursor: pointer; transition: var(--transition);
+    border: 1px solid transparent; margin-bottom: 4px;
+  }
+  .ws-history-item:hover { background: var(--bg-hover); border-color: var(--border); }
+  .ws-history-item .h-meta { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .ws-history-item .h-time { font-size: 11px; color: var(--text-muted); }
+  .ws-history-item .h-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .ws-history-item .h-badge.saved { background: rgba(0,210,160,0.12); color: var(--success); }
+  .ws-history-item .h-badge.gen { background: rgba(108,92,231,0.12); color: var(--accent); }
+  .ws-history-item .h-prompt { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+
+  .ws-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .ws-topbar {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .ws-topbar h2 { font-size: 16px; font-weight: 600; }
+  .ws-topbar .new-btn {
+    padding: 8px 16px;
+    background: var(--gradient-1);
+    border: none; border-radius: var(--radius-sm);
+    color: white; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: var(--transition);
+    font-family: var(--font);
+  }
+  .ws-topbar .new-btn:hover { box-shadow: 0 4px 16px var(--accent-glow); }
+
+  .ws-menu-btn {
+    display: none;
+    background: none; border: 1px solid var(--border);
+    color: var(--text-primary);
+    width: 38px; height: 38px;
+    border-radius: var(--radius-sm);
+    cursor: pointer; font-size: 16px;
+  }
+
+  .ws-content {
+    flex: 1; padding: 24px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  .ws-prompt-section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .ws-prompt-section textarea {
+    width: 100%; min-height: 110px;
+    padding: 18px 20px;
+    background: transparent; border: none;
+    color: var(--text-primary); font-size: 15px;
+    font-family: var(--font); line-height: 1.6;
+    resize: vertical; outline: none;
+  }
+  .ws-prompt-section textarea::placeholder { color: var(--text-muted); }
+
+  .ws-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-top: 1px solid var(--border);
+    gap: 8px;
+  }
+  .ws-toolbar-left { display: flex; gap: 8px; align-items: center; }
+  .ws-attach-btn {
+    display: flex; align-items: center; gap: 5px;
+    padding: 8px 14px;
+    background: var(--bg-tertiary); border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary); font-size: 12px;
+    cursor: pointer; transition: var(--transition);
+    font-family: var(--font);
+  }
+  .ws-attach-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+  .ws-gen-btn {
+    padding: 10px 22px;
+    background: var(--gradient-1); border: none;
+    border-radius: var(--radius-sm);
+    color: white; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    transition: var(--transition);
+    font-family: var(--font);
+  }
+  .ws-gen-btn:hover { box-shadow: 0 4px 16px var(--accent-glow); }
+
+  .ws-results { flex: 1; }
+  .ws-results h3 {
+    font-size: 12px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 14px;
+  }
+  .ws-result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .ws-result-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden; transition: var(--transition);
+  }
+  .ws-result-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+  .ws-result-card .card-img {
+    width: 100%; aspect-ratio: 3/4;
+    object-fit: cover; display: block; background: var(--bg-tertiary);
+  }
+  .ws-result-card .card-actions {
+    padding: 10px; display: flex; gap: 6px;
+  }
+  .ws-result-card .card-actions button {
+    flex: 1; padding: 8px;
+    border-radius: 8px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: var(--transition);
+    text-align: center;
+    border: 1px solid var(--border);
+    background: var(--bg-tertiary); color: var(--text-secondary);
+    font-family: var(--font);
+  }
+  .ws-result-card .card-actions button:hover { color: var(--text-primary); }
+  .ws-result-card .card-actions .save-btn {
+    background: var(--success-soft);
+    border-color: rgba(0,210,160,0.3);
+    color: var(--success);
+  }
+
+  /* ═══════════════════════════════════════════
+     MODALS
+     ═══════════════════════════════════════════ */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.visible { display: flex; animation: fadeIn 0.2s ease; }
+
+  .modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    width: 100%; max-width: 460px;
+    overflow: hidden;
+    animation: slideUp 0.3s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-header h3 { font-size: 17px; font-weight: 700; }
+  .modal-close {
+    background: none; border: none; color: var(--text-muted);
+    font-size: 22px; cursor: pointer; padding: 4px;
+    transition: var(--transition);
+  }
+  .modal-close:hover { color: var(--text-primary); }
+  .modal-body { padding: 24px; }
+  .modal-footer {
+    display: flex; gap: 10px; justify-content: flex-end;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block; font-size: 11px; font-weight: 600;
+    color: var(--text-muted); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .form-group input, .form-group textarea {
+    width: 100%; padding: 11px 14px;
+    background: var(--bg-tertiary); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-primary);
+    font-size: 14px; font-family: var(--font); outline: none;
+    transition: var(--transition);
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  /* ═══ SUCCESS MODAL (post-save/download) ═══ */
+  .success-modal .modal-body {
+    text-align: center;
+    padding: 40px 24px 32px;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--success-soft);
+    border: 2px solid rgba(0,210,160,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    margin: 0 auto 20px;
+    animation: confettiPop 0.5s ease;
+  }
+  .success-modal h3 {
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .success-modal p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .success-actions {
+    display: flex; flex-direction: column;
+    gap: 10px;
+  }
+  .success-actions .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 14px;
+  }
+  .success-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 4px 0;
+  }
+  .success-divider::before, .success-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ═══════════════════════════════════════════
+     TOAST
+     ═══════════════════════════════════════════ */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--bg-elevated);
+    border: 1px solid var(--success);
+    color: var(--success);
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 13px; font-weight: 600;
+    z-index: 2000;
+    transition: transform 0.3s ease;
+    display: flex; align-items: center; gap: 8px;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+  }
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+
+  /* Sidebar overlay mobile */
+  .ws-sidebar-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6); z-index: 99;
+  }
+
+  /* ═══════════════════════════════════════════
+     RESPONSIVE
+     ═══════════════════════════════════════════ */
+  @media (max-width: 768px) {
+    .template-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px 16px 100px; }
+    .tpl-card::after { display: none; }
+    .ws-sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+      width: 85vw; max-width: 360px;
+    }
+    .ws-sidebar.open { transform: translateX(0); }
+    .ws-sidebar-overlay.visible { display: block; }
+    .ws-menu-btn { display: flex; align-items: center; justify-content: center; }
+    .ws-content { padding: 16px; }
+    .ws-result-grid { grid-template-columns: 1fr; }
+    .category-bar { justify-content: flex-start; flex-wrap: nowrap; padding: 20px 16px 8px; }
+    .gallery-header { padding: 24px 16px 0; }
+    .result-container { max-width: 100%; }
+    .suggest-container { max-width: 100%; }
+  }
+  @media (min-width: 500px) and (max-width: 768px) {
+    .template-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 769px) {
+    .template-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 20px 32px 100px; }
+    .gallery-header { padding: 48px 32px 0; }
+    .gallery-header p { font-size: 16px; }
+    .upload-container { max-width: 500px; }
+    .suggest-container { max-width: 580px; }
+    .result-container { max-width: 440px; }
+    .ws-content { padding: 28px; }
+  }
+  @media (min-width: 1100px) {
+    .template-grid { grid-template-columns: repeat(5, 1fr); }
+    .ws-result-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1400px) {
+    .template-grid { grid-template-columns: repeat(6, 1fr); max-width: 1400px; }
+    .ws-result-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* Desktop: result view side-by-side */
+  @media (min-width: 900px) {
+    .result-view.active {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 40px;
+      padding: 60px 40px;
+    }
+    .result-view .step-indicator { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); }
+    .result-container { max-width: 380px; text-align: left; }
+    .result-container .result-title { text-align: left; }
+    .result-actions-row { justify-content: flex-start; }
+    .result-aside { display: block; }
+  }
+
+  /* Desktop: suggest view wider */
+  @media (min-width: 900px) {
+    .suggest-view.active {
+      flex-direction: row;
+      gap: 32px;
+      justify-content: center;
+      padding: 60px 40px;
+    }
+    .suggest-view .step-indicator { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); }
+    .suggest-container { max-width: 600px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 1: TEMPLATE GALLERY
+     ══════════════════════════════════════════════════════ -->
+<div class="view gallery-view active" id="view-gallery">
+  <div class="gallery-header">
+    <div class="gallery-logo">
+      <div class="mark">EP</div>
+      <div class="wordmark">ES Picture</div>
+    </div>
+    <h1>Choose Your Style</h1>
+    <p>Pick a template to transform your photo into something stunning. Each style creates a unique aesthetic.</p>
+  </div>
+
+  <div class="category-bar">
+    <button class="cat-chip active" onclick="filterCat(this,'all')">All Styles</button>
+    <button class="cat-chip" onclick="filterCat(this,'portrait')">Portrait</button>
+    <button class="cat-chip" onclick="filterCat(this,'editorial')">Editorial</button>
+    <button class="cat-chip" onclick="filterCat(this,'artistic')">Artistic</button>
+    <button class="cat-chip" onclick="filterCat(this,'fun')">Fun</button>
+    <button class="cat-chip" onclick="filterCat(this,'analysis')">Analysis</button>
+  </div>
+
+  <div class="template-grid" id="template-grid"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 2: UPLOAD
+     ══════════════════════════════════════════════════════ -->
+<div class="view upload-view" id="view-upload" style="position:relative;">
+  <button class="back-btn" onclick="goTo('gallery')">&larr;</button>
+  <div class="step-indicator">
+    <div class="step-dot done"></div>
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+  <div class="upload-container">
+    <div class="selected-template-banner" id="selected-banner">
+      <img src="" alt="" id="banner-img">
+      <div>
+        <div class="stb-name" id="banner-name">Template</div>
+        <div class="stb-ratio" id="banner-ratio">9:16</div>
+      </div>
+      <span class="stb-change" onclick="goTo('gallery')">Change</span>
+    </div>
+    <div class="upload-title">Upload Your Photo</div>
+    <div class="upload-subtitle">This will be the base image for your transformation</div>
+    <div class="drop-zone" id="drop-zone-2" onclick="document.getElementById('file-input-2').click()">
+      <div class="drop-zone-icon">&#128247;</div>
+      <div class="drop-zone-text">Drag & drop your photo here</div>
+      <div class="drop-zone-hint">PNG, JPG, WEBP up to 20MB</div>
+      <div class="drop-zone-browse">Browse Files</div>
+      <input type="file" id="file-input-2" accept="image/*" style="display:none" onchange="handleUpload(this)">
+    </div>
+    <div class="upload-preview" id="upload-preview">
+      <img src="" alt="" id="preview-img">
+      <div class="preview-actions">
+        <button class="btn btn-ghost" onclick="clearUpload()">Change Photo</button>
+        <button class="btn btn-accent" onclick="goTo('suggest')">Continue &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 3: SUGGESTIONS
+     ══════════════════════════════════════════════════════ -->
+<div class="view suggest-view" id="view-suggest" style="position:relative;">
+  <button class="back-btn" onclick="goTo('upload')">&larr;</button>
+  <div class="step-indicator">
+    <div class="step-dot done"></div>
+    <div class="step-dot done"></div>
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+  </div>
+  <div class="suggest-container">
+    <div class="suggest-title">Customize Your Image</div>
+    <div class="suggest-subtitle">Select extras to enhance your result, or edit the prompt directly</div>
+    <div class="suggestion-list" id="suggestion-list"></div>
+    <div class="prompt-preview-box">
+      <label>Final Prompt</label>
+      <textarea id="final-prompt"></textarea>
+    </div>
+    <div class="suggest-actions">
+      <button class="btn btn-ghost" onclick="goTo('upload')">Back</button>
+      <button class="btn btn-accent btn-lg" onclick="goTo('result')">&#10024; Generate Image</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 4: RESULT
+     ══════════════════════════════════════════════════════ -->
+<div class="view result-view" id="view-result" style="position:relative;">
+  <button class="back-btn" onclick="goTo('suggest')">&larr;</button>
+  <div class="step-indicator">
+    <div class="step-dot done"></div>
+    <div class="step-dot done"></div>
+    <div class="step-dot done"></div>
+    <div class="step-dot active"></div>
+  </div>
+  <div class="result-container">
+    <div class="result-title" id="result-title">Generating...</div>
+    <div class="result-image-wrapper" id="result-wrapper">
+      <img src="" alt="" id="result-img" class="blurred">
+      <div class="shimmer-overlay" id="shimmer-overlay"></div>
+      <div class="result-progress" id="result-progress">
+        <div class="spinner"></div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <span id="prog-text">0%</span>
+      </div>
+    </div>
+    <div class="result-actions-row" id="result-actions" style="display:none;">
+      <button class="btn btn-ghost" onclick="goTo('suggest')">&#8635; Regenerate</button>
+      <button class="btn btn-ghost" onclick="onDownload()">&#11015; Download</button>
+      <button class="btn btn-success" onclick="onSave()">&#10003; Save Image</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 5: WORKSPACE
+     ══════════════════════════════════════════════════════ -->
+<div class="view workspace-view" id="view-workspace">
+  <aside class="ws-sidebar" id="ws-sidebar">
+    <div class="ws-sidebar-header">
+      <div class="mark">EP</div>
+      <div class="title">ES Picture</div>
+    </div>
+    <div class="ws-tabs">
+      <button class="ws-tab active" onclick="wsTab(this,'ws-templates')">Templates</button>
+      <button class="ws-tab" onclick="wsTab(this,'ws-history')">History</button>
+    </div>
+    <div class="ws-sidebar-body">
+      <div id="ws-templates"></div>
+      <div id="ws-history" style="display:none;">
+        <div class="ws-history-item">
+          <div class="h-meta"><span class="h-time">2 min ago</span><span class="h-badge saved">Saved</span></div>
+          <div class="h-prompt">Lifestyle magazine annotations with handwritten Arabic notes on portrait</div>
+        </div>
+        <div class="ws-history-item">
+          <div class="h-meta"><span class="h-time">15 min ago</span><span class="h-badge gen">Generated</span></div>
+          <div class="h-prompt">Studio Ghibli style transformation with watercolor textures</div>
+        </div>
+        <div class="ws-history-item">
+          <div class="h-meta"><span class="h-time">1 hour ago</span><span class="h-badge gen">Generated</span></div>
+          <div class="h-prompt">3D action figure toy in blister packaging with accessories</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="ws-sidebar-overlay" id="ws-sidebar-overlay" onclick="closeWsSidebar()"></div>
+  <div class="ws-main">
+    <div class="ws-topbar">
+      <button class="ws-menu-btn" onclick="openWsSidebar()">&#9776;</button>
+      <h2>Create Image</h2>
+      <button class="new-btn" onclick="goTo('gallery')">+ New from Template</button>
+    </div>
+    <div class="ws-content">
+      <div class="ws-prompt-section">
+        <textarea id="ws-prompt" placeholder="Describe the image you want to create..."></textarea>
+        <div class="ws-toolbar">
+          <div class="ws-toolbar-left">
+            <button class="ws-attach-btn" onclick="document.getElementById('ws-file').click()">&#128206; Attach Image</button>
+            <input type="file" id="ws-file" accept="image/*" style="display:none">
+          </div>
+          <button class="ws-gen-btn">&#10024; Generate</button>
+        </div>
+      </div>
+      <div class="ws-results">
+        <h3>Recent Results</h3>
+        <div class="ws-result-grid" id="ws-result-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SAVE TEMPLATE MODAL ═══ -->
+<div class="modal-overlay" id="save-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Save as Template</h3>
+      <button class="modal-close" onclick="closeSaveModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Template Name</label>
+        <input type="text" placeholder="e.g. My Cool Style" id="save-name">
+      </div>
+      <div class="form-group">
+        <label>Prompt</label>
+        <textarea rows="3" id="save-prompt" style="resize:vertical"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeSaveModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="closeSaveModal();showSuccessModal('saved')">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUCCESS / NEXT STEPS MODAL ═══ -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal success-modal">
+    <div class="modal-body">
+      <div class="success-icon" id="success-icon">&#10003;</div>
+      <h3 id="success-title">Image Saved!</h3>
+      <p id="success-desc">Your image has been saved successfully. What would you like to do next?</p>
+      <div class="success-actions">
+        <button class="btn btn-accent" onclick="closeSuccessModal();goTo('gallery')">
+          &#10024; Generate Another Image
+        </button>
+        <div class="success-divider">or</div>
+        <button class="btn btn-ghost" onclick="closeSuccessModal();goTo('workspace')">
+          &#128196; Go to Workspace & History
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Toast ═══ -->
+<div class="toast" id="toast"><span></span></div>
+
+<script>
+// ═══════════════════════════════════════════
+// TEMPLATE DATA
+// ═══════════════════════════════════════════
+const TEMPLATES = [
+  {
+    id: 1, name: "Magazine Annotations", cat: "editorial", ratio: "9:16",
+    img: "https://images.media.io/ai-effects/chatgpt-images-2-0-prompts-3.png",
+    prompt: `Take the photo I uploaded and add aesthetic handwritten annotations around the subject in Arabic.\n\nAdd a mix of:\n- Short captions and small notes pointing to the subject's outfit, accessories, hair, and overall mood\n- 3-4 thin arrows or curved lines connecting notes to specific parts of the photo\n- A few small doodles (tiny stars, hearts, dots, coffee cup sketch, music notes, small plant doodle)\n- 2-3 longer journal-style sentences in the empty space, like a diary entry\n- Color callout notes with arrows (e.g., "this shade >>")\n- Mood/vibe labels in small decorative frames\n- Small numbered lists or bullet points as margin notes\n- A mini playlist tracklist in one corner\n- A perfume bottle or book sketch near the collar area\n\nStyle direction:\n- Use a thin, hand-drawn pen line in soft white, cream, or light pink, with very light shadows so the writing feels like it was actually drawn on a printed photo\n- Keep the handwriting natural and slightly imperfect, but neat\n- Use modern, minimal Arabic handwriting (think Naskh or a soft modern script)\n- Place annotations in the empty/negative space around the subject — never cover the face\n\nKeep the subject's face, skin tone, outfit, and original lighting completely unchanged. Add a soft warm grain so the final image looks like a printed magazine page.\n\nOutput a single finished image with the handwritten annotations already embedded.\nMake sure the final image is in a 9:16 aspect ratio.`,
+    suggestions: ["Add a coffee stain doodle in the corner","Include a mini playlist tracklist","Add perfume bottle sketch near collar","Write a short poetry line in the margin","Add mood labels in decorative frames","Include small numbered style tips"]
+  },
+  {
+    id: 2, name: "Vintage Polaroid", cat: "portrait", ratio: "3:4",
+    img: "https://images.media.io/ai-effects/instagram-flash-1.png",
+    prompt: `Turn the uploaded photo into a vintage Polaroid-style portrait. Keep both the face(s) and body proportions exactly as in the original — do not change identity.\n\nApply:\n- Soft on-camera flash, slight overexposure on faces\n- Faded warm tones (yellow + magenta cast), subtle film grain, light bloom in highlights\n- A thick white Polaroid border with a small handwritten caption at the bottom\n- A casual intimate pose, natural relaxed expression, indoor warm light or golden hour\n\nOutput a single image, 3:4 ratio, finished and ready to share.`,
+    suggestions: ["Add a handwritten date at the bottom","Include light leak from the left side","Make it look slightly overexposed","Add a second Polaroid at a slight angle"]
+  },
+  {
+    id: 3, name: "3D Action Figure", cat: "fun", ratio: "1:1",
+    img: "https://images.media.io/images2025/modal/ai-toybox.png",
+    prompt: `Create a photo of me as a realistic 3D action figure toy, displayed inside transparent plastic blister packaging on a cardboard backer.\n\nRequirements:\n- Full body figurine with my face from the uploaded photo (preserve identity exactly)\n- Cardboard backer with my name printed in bold at the top\n- Include 3-4 plastic accessory pieces in the blister\n- Studio product-shot lighting, soft shadows\n- Square 1:1 ratio, sharp focus, toy-store realism\n\nOutput the finished packaged figurine as a single image.`,
+    suggestions: ["Add a laptop as an accessory","Include a coffee cup accessory","Add sunglasses as a removable piece","Include a miniature phone accessory","Add a pet companion figure"]
+  },
+  {
+    id: 4, name: "Vogue Cover", cat: "editorial", ratio: "3:4",
+    img: "https://images.media.io/ai-effects/chatgpt-images-2-0-prompts-7.png",
+    prompt: `Design a luxury fashion magazine cover using the uploaded photo as the subject.\n\nLayout:\n- VOGUE masthead at the top in classic serif\n- Cover headline across the lower third in elegant small caps\n- 3 secondary cover lines along the left margin\n- Issue date and barcode bottom-right\n\nPhoto treatment:\n- Studio portrait lighting, sharp eyes, slight contrast boost\n- Preserve the subject's exact facial identity\n- Solid neutral or pastel background\n\nOutput a single 3:4 magazine cover, print-ready quality.`,
+    suggestions: ["Use ELLE instead of VOGUE masthead","Add gold foil effect on the title","Use a pastel pink background","Include a 'Best Dressed' cover line"]
+  },
+  {
+    id: 5, name: "Studio Ghibli", cat: "artistic", ratio: "3:2",
+    img: "https://images.media.io/images2025/modal/photo-to-anime.png",
+    prompt: `Reimagine the uploaded photo in the style of Studio Ghibli (Hayao Miyazaki).\n\nApply:\n- Soft watercolor textures, hand-painted feel, gentle outlines\n- Warm pastoral color palette — sky blues, sunlit greens, peach skin tones\n- Slight wind-in-the-hair motion\n- Cinematic background detail (clouds, distant hills)\n- Preserve the recognizable composition and clothing\n\nOutput a single illustrated image, 3:2 ratio, no text.`,
+    suggestions: ["Add Totoro peeking in the background","Include floating dust motes / spirits","Set it during golden hour sunset","Add a cat companion in the scene"]
+  },
+  {
+    id: 6, name: "Magazine Collage", cat: "artistic", ratio: "4:5",
+    img: "https://images.media.io/ai-effects/chatgpt-collage-prompt-2.png",
+    prompt: `Using the uploaded photo as the central subject, create a vintage magazine collage:\n\n- Sepia tones mixed with muted earth colors\n- Torn paper edges around each cutout layer\n- Analog textures: paper grain, fold creases, masking-tape strips\n- Mix in retro fashion model fragments, classic editorial typography\n- Layered composition — 5-7 overlapping pieces with soft shadows\n\nOutput a single composite image, 4:5 ratio, ultra detailed.`,
+    suggestions: ["Add vintage flower cutouts","Include retro typography snippets","Add masking tape holding pieces together","Include a hand-drawn border frame"]
+  },
+  {
+    id: 7, name: "Color Analysis", cat: "analysis", ratio: "4:5",
+    img: "https://images.media.io/ai-effects/chatgpt-trending-prompts-46.png",
+    prompt: `Create a personal color analysis graphic using the uploaded portrait.\n\n- Show 4 seasonal palettes side by side: Spring, Summer, Autumn, Winter\n- Apply each palette as a clothing-color overlay (4 mini portraits in a 2x2 grid)\n- Highlight the best-matching season with a "BEST" tag\n- Include 5 color swatches under each portrait\n- Clean, modern UI infographic layout\n\nOutput a single 4:5 graphic.`,
+    suggestions: ["Focus on warm tones only","Add jewelry color suggestions","Include hair color recommendations","Add makeup palette suggestions"]
+  },
+  {
+    id: 8, name: "Hairstyle Grid", cat: "analysis", ratio: "4:5",
+    img: "https://images.media.io/ai-effects/chatgpt-trending-prompts-47.png",
+    prompt: `Create a hairstyle analysis graphic using the uploaded portrait.\n\n- Detect face shape and show 4 hairstyle options in a 2x2 grid\n- Apply realistic hair transformation while preserving face identity\n- Highlight the best-matching style with "BEST FIT" label\n- Add a face-shape tag at the top\n- Clean infographic layout\n\nOutput a single 4:5 graphic.`,
+    suggestions: ["Include bangs vs no-bangs comparison","Add hair color variations","Show curly hair options","Include an updo/bun option"]
+  },
+  {
+    id: 9, name: "B&W Cinematic", cat: "portrait", ratio: "3:2",
+    img: "https://images.media.io/ai-effects/black-and-white-couple-photo-1.png",
+    prompt: `Reimagine the uploaded photo as a classic Hollywood black-and-white cinematic still.\n\n- 1950s film photography aesthetic\n- High contrast lighting, deep shadows, soft highlights on faces\n- Slight film grain, subtle vignette\n- Elegant, timeless composition — preserve the subject's exact face and pose\n- No text, no border\n\nOutput a single 3:2 image.`,
+    suggestions: ["Add rain drops on a window effect","Include cigarette smoke wisps","Make it more film noir with harder shadows","Add a subtle spotlight effect"]
+  },
+  {
+    id: 10, name: "Aura Farm", cat: "editorial", ratio: "4:5",
+    img: "https://images.media.io/ai-effects/gemini-ai-aura-farm-photo-1.png",
+    prompt: `Create a refined editorial portrait using the uploaded photo. Blend human and animal presence as symbolic forms.\n\n- Subject: calm authoritative posture\n- Companion: a wolf standing beside them in matching tone\n- Monochrome palette, deep blacks, slight cool tint\n- Cinematic editorial lighting, deep shadows\n- Minimalist background, soft fog or smoke\n- Preserve the subject's facial identity exactly\n\nOutput a single 4:5 image, ultra detailed.`,
+    suggestions: ["Use a black horse instead of wolf","Add a falcon on the shoulder","Use a panther companion","Add subtle golden accents"]
+  },
+  {
+    id: 11, name: "Cultural Editorial", cat: "editorial", ratio: "3:4",
+    img: "https://images.media.io/ai-effects/chatgpt-images-2-0-prompts-12.png",
+    prompt: `Transform the uploaded photo into an ultra-realistic editorial portrait wearing a classic red silk saree with golden zari embroidery.\n\n- Preserve the subject's exact facial identity, skin texture, and proportions\n- Studio DSLR lighting, soft shadows, sharp fabric detail\n- High-detail fabric folds, realistic drape, matching jewelry\n- Editorial fashion-magazine framing, neutral background\n\nOutput a single 3:4 image, ultra-realistic, fashion editorial style.`,
+    suggestions: ["Use a black abaya with silver thread instead","Change to a pastel chiffon saree","Add traditional gold jewelry","Use a kimono instead"]
+  },
+  {
+    id: 12, name: "Film Grain", cat: "portrait", ratio: "3:4",
+    img: "https://images.media.io/ai-effects/instagram-flash-5.png",
+    prompt: `Apply an "anti-AI" film aesthetic to the uploaded photo so it looks like it was shot on a real disposable camera.\n\nAdd:\n- Heavy 35mm film grain\n- Slight motion blur and softness\n- Yellow-green or warm orange light leak from one corner\n- Slightly crushed blacks, faded highlights\n- Subtle date stamp in red bottom-right\n- One small lens dust speck visible\n- Flat low-contrast color, like a scanned negative\n\nPreserve the subject's face and pose exactly. No retouching.\n\nOutput a single 3:4 image — should feel imperfect, human.`,
+    suggestions: ["Add a VHS tracking line effect","Include a red-eye flash effect","Make it look like a scanned print","Add a thumb-over-lens shadow in corner"]
+  }
+];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let selectedTemplate = null;
+let uploadedImage = null;
+let selectedSuggestions = new Set();
+
+// ═══════════════════════════════════════════
+// VIEW NAVIGATION
+// ═══════════════════════════════════════════
+function goTo(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  window.scrollTo(0, 0);
+
+  if (view === 'suggest' && selectedTemplate) populateSuggestions();
+  if (view === 'result') startGeneration();
+  if (view === 'workspace') populateWorkspace();
+}
+
+// ═══════════════════════════════════════════
+// GALLERY
+// ═══════════════════════════════════════════
+function renderGallery(filter = 'all') {
+  const grid = document.getElementById('template-grid');
+  grid.innerHTML = '';
+  const filtered = filter === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.cat === filter);
+  filtered.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'tpl-card';
+    card.innerHTML = `
+      <span class="tpl-badge">${t.ratio}</span>
+      <img class="tpl-img" src="${t.img}" alt="${t.name}" loading="lazy"
+           onerror="this.style.background='var(--bg-tertiary)'">
+      <div class="tpl-label">
+        <div class="tpl-name">${t.name}</div>
+        <div class="tpl-meta"><span>${t.cat}</span></div>
+      </div>
+    `;
+    card.onclick = () => selectTpl(t);
+    grid.appendChild(card);
+  });
+}
+
+function filterCat(btn, cat) {
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderGallery(cat);
+}
+
+function selectTpl(t) {
+  selectedTemplate = t;
+  document.getElementById('banner-img').src = t.img;
+  document.getElementById('banner-name').textContent = t.name;
+  document.getElementById('banner-ratio').textContent = t.ratio;
+  document.getElementById('final-prompt').value = t.prompt;
+  goTo('upload');
+}
+
+// ═══════════════════════════════════════════
+// UPLOAD
+// ═══════════════════════════════════════════
+const dz2 = document.getElementById('drop-zone-2');
+dz2.addEventListener('dragover', e => { e.preventDefault(); dz2.classList.add('dragover'); });
+dz2.addEventListener('dragleave', () => dz2.classList.remove('dragover'));
+dz2.addEventListener('drop', e => {
+  e.preventDefault(); dz2.classList.remove('dragover');
+  if (e.dataTransfer.files.length) processFile(e.dataTransfer.files[0]);
+});
+
+function handleUpload(input) { if (input.files.length) processFile(input.files[0]); }
+
+function processFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedImage = e.target.result;
+    document.getElementById('preview-img').src = uploadedImage;
+    document.getElementById('upload-preview').classList.add('visible');
+    dz2.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearUpload() {
+  uploadedImage = null;
+  document.getElementById('upload-preview').classList.remove('visible');
+  dz2.style.display = '';
+  document.getElementById('file-input-2').value = '';
+}
+
+// ═══════════════════════════════════════════
+// SUGGESTIONS
+// ═══════════════════════════════════════════
+function populateSuggestions() {
+  const list = document.getElementById('suggestion-list');
+  list.innerHTML = '';
+  selectedSuggestions.clear();
+  if (!selectedTemplate) return;
+  const icons = ['&#9998;','&#127912;','&#10024;','&#128161;','&#127775;','&#128444;'];
+  const pool = [...selectedTemplate.suggestions].sort(() => Math.random() - 0.5).slice(0, 4);
+  pool.forEach((s, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'suggestion-chip';
+    chip.innerHTML = `
+      <span class="sg-icon">${icons[i % icons.length]}</span>
+      <span class="sg-text">${s}</span>
+      <span class="sg-check">&#10003;</span>
+    `;
+    chip.onclick = () => {
+      chip.classList.toggle('selected');
+      chip.classList.contains('selected') ? selectedSuggestions.add(s) : selectedSuggestions.delete(s);
+      updatePromptPreview();
+    };
+    list.appendChild(chip);
+  });
+}
+
+function updatePromptPreview() {
+  if (!selectedTemplate) return;
+  let prompt = selectedTemplate.prompt;
+  if (selectedSuggestions.size > 0) {
+    prompt += '\n\nAdditional customizations:\n' + [...selectedSuggestions].map(s => '- ' + s).join('\n');
+  }
+  document.getElementById('final-prompt').value = prompt;
+}
+
+// ═══════════════════════════════════════════
+// GENERATION (progressive loading)
+// ═══════════════════════════════════════════
+function startGeneration() {
+  const img = document.getElementById('result-img');
+  const shimmer = document.getElementById('shimmer-overlay');
+  const progress = document.getElementById('result-progress');
+  const actions = document.getElementById('result-actions');
+  const fill = document.getElementById('prog-fill');
+  const text = document.getElementById('prog-text');
+  const title = document.getElementById('result-title');
+
+  title.textContent = 'Generating...';
+  img.className = 'blurred';
+  img.style.filter = 'blur(24px)';
+  img.style.transform = 'scale(1.05)';
+  img.src = selectedTemplate ? selectedTemplate.img : '';
+  shimmer.style.display = '';
+  progress.style.display = '';
+  actions.style.display = 'none';
+  fill.style.width = '0%';
+
+  const stages = [
+    { pct: 12, delay: 300, label: 'Sending to AI...' },
+    { pct: 30, delay: 1000, label: 'Processing image...', blur: '18px' },
+    { pct: 55, delay: 1800, label: 'Rendering details...', blur: '12px' },
+    { pct: 75, delay: 2500, label: 'Enhancing quality...', blur: '6px' },
+    { pct: 92, delay: 3200, label: 'Final touches...', blur: '2px' },
+    { pct: 100, delay: 3800, label: 'Done!' },
+  ];
+
+  stages.forEach(s => {
+    setTimeout(() => {
+      fill.style.width = s.pct + '%';
+      text.textContent = s.pct + '%';
+      title.textContent = s.label;
+      if (s.blur) { img.style.filter = `blur(${s.blur})`; }
+      if (s.pct >= 100) {
+        img.className = '';
+        img.style.filter = '';
+        img.style.transform = '';
+        shimmer.style.display = 'none';
+        setTimeout(() => {
+          progress.style.display = 'none';
+          actions.style.display = 'flex';
+          title.textContent = 'Your image is ready!';
+        }, 400);
+      }
+    }, s.delay);
+  });
+}
+
+// ═══════════════════════════════════════════
+// POST-SAVE/DOWNLOAD SUCCESS MODAL
+// ═══════════════════════════════════════════
+function onDownload() {
+  showToast('Download started!');
+  setTimeout(() => showSuccessModal('downloaded'), 800);
+}
+
+function onSave() {
+  showSuccessModal('saved');
+}
+
+function showSuccessModal(type) {
+  const icon = document.getElementById('success-icon');
+  const title = document.getElementById('success-title');
+  const desc = document.getElementById('success-desc');
+
+  if (type === 'downloaded') {
+    icon.innerHTML = '&#11015;';
+    title.textContent = 'Image Downloaded!';
+    desc.textContent = 'Your image has been downloaded successfully. What would you like to do next?';
+  } else {
+    icon.innerHTML = '&#10003;';
+    title.textContent = 'Image Saved!';
+    desc.textContent = 'Your image has been saved to your collection. What would you like to do next?';
+  }
+  document.getElementById('success-modal').classList.add('visible');
+}
+
+function closeSuccessModal() {
+  document.getElementById('success-modal').classList.remove('visible');
+}
+
+// ═══════════════════════════════════════════
+// WORKSPACE
+// ═══════════════════════════════════════════
+function populateWorkspace() {
+  const container = document.getElementById('ws-templates');
+  container.innerHTML = '';
+  TEMPLATES.forEach(t => {
+    const item = document.createElement('div');
+    item.className = 'ws-tpl-item';
+    item.innerHTML = `
+      <img src="${t.img}" alt="${t.name}" loading="lazy">
+      <div class="info">
+        <div class="name">${t.name}</div>
+        <div class="desc">${t.prompt.slice(0, 80)}...</div>
+      </div>
+    `;
+    item.onclick = () => {
+      document.querySelectorAll('.ws-tpl-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById('ws-prompt').value = t.prompt;
+      closeWsSidebar();
+    };
+    container.appendChild(item);
+  });
+
+  if (selectedTemplate) {
+    const grid = document.getElementById('ws-result-grid');
+    grid.innerHTML = `
+      <div class="ws-result-card">
+        <img class="card-img" src="${selectedTemplate.img}" alt="Result">
+        <div class="card-actions">
+          <button onclick="onDownload()">&#11015; Download</button>
+          <button class="save-btn" onclick="openSaveModal()">&#10003; Save Template</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('ws-prompt').value = selectedTemplate.prompt;
+  }
+}
+
+function wsTab(btn, id) {
+  document.querySelectorAll('.ws-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ws-templates').style.display = id === 'ws-templates' ? '' : 'none';
+  document.getElementById('ws-history').style.display = id === 'ws-history' ? '' : 'none';
+}
+
+function openWsSidebar() {
+  document.getElementById('ws-sidebar').classList.add('open');
+  document.getElementById('ws-sidebar-overlay').classList.add('visible');
+}
+function closeWsSidebar() {
+  document.getElementById('ws-sidebar').classList.remove('open');
+  document.getElementById('ws-sidebar-overlay').classList.remove('visible');
+}
+
+// ═══════════════════════════════════════════
+// SAVE TEMPLATE MODAL
+// ═══════════════════════════════════════════
+function openSaveModal() {
+  const p = document.getElementById('ws-prompt');
+  document.getElementById('save-prompt').value = p ? p.value : '';
+  document.getElementById('save-modal').classList.add('visible');
+}
+function closeSaveModal() { document.getElementById('save-modal').classList.remove('visible'); }
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = '<span>&#10003;</span> ' + msg;
+  t.classList.add('visible');
+  setTimeout(() => t.classList.remove('visible'), 2500);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderGallery();
+</script>
+</body>
+</html>
