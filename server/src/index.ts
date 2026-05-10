@@ -9,6 +9,7 @@ import healthRouter from './routes/health.js';
 import uploadRouter from './routes/upload.js';
 import templatesRouter from './routes/templates.js';
 import historyRouter from './routes/history.js';
+import generateRouter from './routes/generate.js';
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use('/api', envGuard);
 app.use('/api/upload', uploadRouter);
 app.use('/api/templates', templatesRouter);
 app.use('/api/history', historyRouter);
+app.use('/api/generate', generateRouter);
 
 // Static file serving for uploads with 3-day cache
 app.use(
