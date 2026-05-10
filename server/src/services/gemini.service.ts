@@ -21,7 +21,7 @@ export class GeminiService implements ImageProvider {
 
   async generate(prompt: string, referenceImage?: Buffer): Promise<Buffer> {
     const model = this.vertexAI.getGenerativeModel({
-      model: 'gemini-2.0-flash-exp',
+      model: 'gemini-2.5-flash-image',
     });
 
     const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
