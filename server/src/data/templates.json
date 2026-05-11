@@ -4,7 +4,7 @@
     "name": "Magazine Annotations",
     "category": "editorial",
     "ratio": "9:16",
-    "thumbnail": "https://images.media.io/ai-effects/chatgpt-images-2-0-prompts-3.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_1.webp",
     "prompt": "Take the photo I uploaded and add aesthetic handwritten annotations around the subject in Arabic.\n\nAdd a mix of:\n\nShort captions and small notes pointing to the subject's outfit, accessories, hair, and overall mood\n\n2–3 thin arrows or curved lines connecting notes to specific parts of the photo\n\nA few small doodles (tiny stars, hearts, dots, simple sketches)\n\nOne or two longer journal-style sentences in the empty space, like a diary entry\n\nA coffee stain doodle in one corner\n\nA mini playlist tracklist in another corner\n\nA perfume bottle or book sketch near the collar area\n\nColor callout notes with arrows (e.g., \"this shade >>\")\n\nMood/vibe labels in small decorative frames\n\nSmall numbered lists or bullet points as margin notes\n\n\nStyle direction:\n\nUse a thin, hand-drawn pen line in soft white, cream, or light pink, with very light shadows so the writing feels like it was actually drawn on a printed photo\n\nKeep the handwriting natural and slightly imperfect, but neat — not childish, not chaotic\n\nUse modern, minimal Arabic handwriting (think Naskh or a soft modern script)\n\nPlace annotations in the empty/negative space around the subject — never cover the face\n\n\nThe Arabic text should feel modern, minimal, and aesthetically pleasing — similar to lifestyle magazines or café journals.\n\nKeep the subject's face, skin tone, outfit, and original lighting completely unchanged. Add a soft warm grain so the final image looks like a printed magazine page.\n\nOutput a single finished image with the handwritten annotations already embedded.\n\nMake sure the final image is in a 9:16 aspect ratio.",
     "suggestions": [
       "Add a coffee stain doodle in the corner",
@@ -21,7 +21,7 @@
     "name": "Vintage Polaroid",
     "category": "portrait",
     "ratio": "3:4",
-    "thumbnail": "https://images.media.io/ai-effects/instagram-flash-1.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_2.webp",
     "prompt": "Transform this photo into a vintage Polaroid photograph. Apply faded warm tones with a slight yellow-orange cast, visible film grain texture, and slight vignetting at the edges. Add an authentic white Polaroid border with a slightly thicker bottom edge. Include subtle light leaks and minor color bleeding. The image should look like it was taken with a real Polaroid camera from the 1980s, with that characteristic dreamy, nostalgic quality. Slightly overexpose highlights and crush the shadows gently for that authentic instant film look.",
     "suggestions": [
       "More film grain",
@@ -36,7 +36,7 @@
     "name": "3D Action Figure",
     "category": "fun",
     "ratio": "1:1",
-    "thumbnail": "https://images.media.io/images2025/modal/ai-toybox.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_3.webp",
     "prompt": "Transform the person in this photo into a 3D action figure toy displayed in blister packaging. The figure should look like a real collectible toy with articulated joints, molded plastic appearance, and the characteristic shiny plastic sheen. Place it in a branded blister pack with a colorful cardboard backing. Add the person's name as the toy's name on the packaging, include small accessory items related to their personality or outfit, and add details like age rating, manufacturer logo placeholder, and barcode at the bottom. The overall style should look like a premium collector's action figure from the 2000s.",
     "suggestions": [
       "Add more accessories",
@@ -51,7 +51,7 @@
     "name": "Vogue Cover",
     "category": "editorial",
     "ratio": "3:4",
-    "thumbnail": "https://images.media.io/ai-effects/chatgpt-images-2-0-prompts-7.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_4.webp",
     "prompt": "Transform this photo into a high-fashion Vogue magazine cover. Add the iconic VOGUE masthead in large white letters at the top. Include professional magazine cover typography with a bold cover line as the main headline, several smaller story teasers arranged on the sides and bottom, and the magazine issue date and price. Apply a sleek, high-fashion editorial color grade with perfect skin retouching, dramatic lighting enhancement, and that polished luxury magazine aesthetic. The composition should feel aspirational, powerful, and glamorous. Use clean sans-serif fonts that evoke luxury fashion branding.",
     "suggestions": [
       "Change headline text",
@@ -66,7 +66,7 @@
     "name": "Studio Ghibli",
     "category": "artistic",
     "ratio": "3:2",
-    "thumbnail": "https://images.media.io/images2025/modal/photo-to-anime.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_5.webp",
     "prompt": "Transform this photo into a Studio Ghibli style illustration in the tradition of Hayao Miyazaki's watercolor anime art. Convert the image to a hand-painted watercolor style with soft, expressive brush strokes, gentle color gradients, and that distinctive Ghibli warmth. Simplify facial features to the clean anime style, add soft natural lighting with glowing highlights, include delicate environmental details like drifting particles, soft bokeh, or gentle wind effects in hair and clothing. The color palette should be rich but gentle, using the characteristic Ghibli greens, warm ambers, and soft blues. Make it feel magical, nostalgic, and deeply human.",
     "suggestions": [
       "Add magical particles",
@@ -81,7 +81,7 @@
     "name": "Magazine Collage",
     "category": "artistic",
     "ratio": "4:5",
-    "thumbnail": "https://images.media.io/ai-effects/chatgpt-collage-prompt-2.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_6.webp",
     "prompt": "Transform this photo into a vintage magazine collage artwork. Create a mixed-media composition with torn paper edges around the subject, overlapping magazine clippings in the background with visible text fragments and photo cutouts. Apply a sepia and aged paper tone to the background elements while keeping the subject's colors slightly muted but present. Add coffee stain rings, tape pieces holding cut-outs, hand-drawn border doodles, and layered texture that makes it look like a physical collage assembled from 1960s-1970s magazine pages. Include some scattered vintage typography and decorative graphic elements.",
     "suggestions": [
       "More torn paper edges",
@@ -96,7 +96,7 @@
     "name": "Color Analysis",
     "category": "analysis",
     "ratio": "4:5",
-    "thumbnail": "https://images.media.io/ai-effects/chatgpt-trending-prompts-46.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_7.webp",
     "prompt": "Create a professional color season analysis chart for this person. Design a 2x2 grid layout showing the four seasonal color palettes: Spring (warm, light, clear colors), Summer (cool, soft, muted colors), Autumn (warm, deep, muted colors), and Winter (cool, deep, clear colors). In each quadrant, show the person's photo tinted/filtered to match that season's palette, surrounded by color swatches representing the best colors for that season. Include the season name as a label, key color descriptors, and a brief description of the characteristics. Use elegant typography and a clean, professional beauty editorial layout. Highlight which season appears most flattering based on the person's natural coloring.",
     "suggestions": [
       "Add color swatches",
@@ -111,7 +111,7 @@
     "name": "Hairstyle Grid",
     "category": "analysis",
     "ratio": "4:5",
-    "thumbnail": "https://images.media.io/ai-effects/chatgpt-trending-prompts-47.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_8.webp",
     "prompt": "Create a hairstyle options grid showing this person with 4 different hairstyle options. Arrange in a 2x2 grid layout, each quadrant showing the person with a distinctly different hairstyle: one short and textured, one medium layered, one long and flowing, and one updo or styled look. Keep the person's facial features consistent across all quadrants, only changing the hair. Include a small label for each hairstyle name. Apply consistent, flattering lighting across all four images. Use a clean white or light neutral background for each quadrant, and add thin border lines between sections. Make the overall layout look like a professional hair consultation card.",
     "suggestions": [
       "Different hair colors",
@@ -126,7 +126,7 @@
     "name": "B&W Cinematic",
     "category": "portrait",
     "ratio": "3:2",
-    "thumbnail": "https://images.media.io/ai-effects/black-and-white-couple-photo-1.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_9.webp",
     "prompt": "Transform this photo into a stunning black and white cinematic portrait in the style of 1950s Hollywood golden age photography. Convert to rich monochrome with deep blacks, luminous highlights, and a full range of mid-tones. Apply dramatic directional lighting that carves out facial features with strong shadows and bright catchlights in the eyes. Add a slight silver gelatin print quality with subtle grain. The composition should feel timeless and powerful, channeling the glamour of classic Hollywood portrait studios. Enhance contrast dramatically and apply a very slight warm silver tone to the highlights for that classic darkroom print feel.",
     "suggestions": [
       "More dramatic shadows",
@@ -141,7 +141,7 @@
     "name": "Aura Farm",
     "category": "editorial",
     "ratio": "4:5",
-    "thumbnail": "https://images.media.io/ai-effects/gemini-ai-aura-farm-photo-1.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_10.webp",
     "prompt": "Transform this photo into an ethereal aura farm editorial image featuring the human subject alongside a mystical animal companion. Add a glowing aura emanating from the person in their signature energy color, and introduce a symbolic animal companion (such as a deer, fox, owl, or wolf) that appears spiritually connected to them. Surround them with a dreamy pastoral or forest setting with soft golden hour light, wildflowers, and a gentle bokeh background. Add subtle light orbs and particle effects to suggest magical energy. The overall mood should feel like a sacred, liminal space between nature and spirit. Use a rich, painterly color grade with warm golden and ethereal tones.",
     "suggestions": [
       "Different animal companion",
@@ -156,7 +156,7 @@
     "name": "Cultural Editorial",
     "category": "editorial",
     "ratio": "3:4",
-    "thumbnail": "https://images.media.io/ai-effects/chatgpt-images-2-0-prompts-12.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_11.webp",
     "prompt": "Transform this photo into a high-fashion cultural editorial spread. Dress the subject in an exquisite traditional garment from their apparent cultural heritage or a specified cultural aesthetic - with intricate embroidery, traditional patterns, and authentic textile details. Set them in a location that reflects cultural significance, whether an ancient architecture backdrop, a landscape, or an interior with cultural artifacts. Apply cinematic editorial lighting that honors both the subject and the culture being represented. The overall composition should feel like a spread in a prestigious international fashion magazine that celebrates cultural heritage with dignity, beauty, and artistic excellence.",
     "suggestions": [
       "Different cultural style",
@@ -171,7 +171,7 @@
     "name": "Film Grain",
     "category": "portrait",
     "ratio": "3:4",
-    "thumbnail": "https://images.media.io/ai-effects/instagram-flash-5.png",
+    "thumbnail": "/api/upload/serve/thumbnails/thumb_12.webp",
     "prompt": "Transform this photo to look like it was taken with a disposable film camera. Apply heavy film grain that gives an organic, analog texture throughout the image. Introduce slight color shifts typical of cheap film - cooler shadows, warmer mid-tones, and slightly blown-out highlights. Add subtle lens distortion at the edges, a slight vignette, and minor chromatic aberration for authenticity. The flash might appear slightly harsh and flat, as typical of disposable cameras. Include slight motion blur or softness as if taken quickly and casually. The overall aesthetic should feel raw, candid, and nostalgic - like a photo found in a forgotten shoebox from the early 2000s.",
     "suggestions": [
       "More grain texture",

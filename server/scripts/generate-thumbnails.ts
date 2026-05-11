@@ -5,15 +5,34 @@
  * Usage: cd server && npx tsx ../scripts/generate-thumbnails.ts
  */
 
-import 'dotenv/config';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import sharp from 'sharp';
 
+// Load .env manually
+const __script_dir = path.dirname(fileURLToPath(import.meta.url));
+const envPath = path.join(__script_dir, '../.env');
+
+function loadEnvSync() {
+  try {
+    const envContent = require('fs').readFileSync(envPath, 'utf-8');
+    for (const line of envContent.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx === -1) continue;
+      const key = trimmed.slice(0, eqIdx).trim();
+      const val = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '').split('#')[0].trim();
+      if (val) process.env[key] = val;
+    }
+  } catch { /* no .env file */ }
+}
+loadEnvSync();
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const TEMPLATES_PATH = path.join(__dirname, '../server/src/data/templates.json');
-const THUMBS_DIR = path.join(__dirname, '../server/uploads/thumbnails');
+const TEMPLATES_PATH = path.join(__script_dir, '../src/data/templates.json');
+const THUMBS_DIR = path.join(__script_dir, '../uploads/thumbnails');
 
 // Simple prompt for thumbnail generation (no reference image needed)
 function thumbnailPrompt(template: { name: string; prompt: string; ratio: string }): string {
