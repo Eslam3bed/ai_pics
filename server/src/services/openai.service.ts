@@ -11,63 +11,47 @@ export class OpenAIService implements ImageProvider {
 
   async generate(prompt: string, referenceImage?: Buffer): Promise<Buffer> {
     if (referenceImage) {
-      // dall-e-2 supports images.edit with a reference image
+      return this.editImage(prompt, referenceImage);
+    }
+    return this.generateImage(prompt);
+  }
+
+  private async editImage(prompt: string, referenceImage: Buffer): Promise<Buffer> {
+    // Try gpt-image-1 first (best quality)
+    try {
       const file = await OpenAI.toFile(referenceImage, 'reference.png', { type: 'image/png' });
-
-      try {
-        // Try gpt-image-1 first (best quality, supports edit)
-        const response = await this.client.images.edit({
-          model: 'gpt-image-1',
-          image: file,
-          prompt,
-          size: '1024x1536',
-          quality: 'high',
-          response_format: 'b64_json',
-        } as Parameters<typeof this.client.images.edit>[0]);
-
-        const b64 = response.data?.[0]?.b64_json;
-        if (b64) return Buffer.from(b64, 'base64');
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : '';
-        if (!msg.includes('Invalid value') && !msg.includes('does not exist')) throw err;
-        // Fall through to dall-e-2
-      }
-
-      // Fallback: dall-e-2 edit (supports reference images, max 1024x1024)
-      const file2 = await OpenAI.toFile(referenceImage, 'reference.png', { type: 'image/png' });
       const response = await this.client.images.edit({
-        model: 'dall-e-2',
-        image: file2,
+        model: 'gpt-image-1' as 'dall-e-2',
+        image: file,
         prompt,
         size: '1024x1024',
-        response_format: 'b64_json',
       });
-
-      const b64 = response.data?.[0]?.b64_json;
-      if (!b64) throw new Error('No image data returned from OpenAI images.edit');
-      return Buffer.from(b64, 'base64');
-    }
-
-    // No reference image — text-to-image generation
-    try {
-      // Try gpt-image-1 first (best quality)
-      const response = await this.client.images.generate({
-        model: 'gpt-image-1',
-        prompt,
-        size: '1024x1536',
-        quality: 'high',
-        response_format: 'b64_json',
-      } as Parameters<typeof this.client.images.generate>[0]);
-
       const b64 = response.data?.[0]?.b64_json;
       if (b64) return Buffer.from(b64, 'base64');
+      const url = response.data?.[0]?.url;
+      if (url) return this.fetchImageUrl(url);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (!msg.includes('Invalid value') && !msg.includes('does not exist')) throw err;
-      // Fall through to dall-e-3
+      console.log('[openai] gpt-image-1 edit failed, falling back to dall-e-2:', (err as Error).message?.slice(0, 100));
     }
 
-    // Fallback: dall-e-3 (HD quality, best on standard keys)
+    // Fallback: dall-e-2 edit
+    const file = await OpenAI.toFile(referenceImage, 'reference.png', { type: 'image/png' });
+    const response = await this.client.images.edit({
+      model: 'dall-e-2',
+      image: file,
+      prompt,
+      size: '1024x1024',
+    });
+
+    const url = response.data?.[0]?.url;
+    if (url) return this.fetchImageUrl(url);
+    const b64 = response.data?.[0]?.b64_json;
+    if (b64) return Buffer.from(b64, 'base64');
+    throw new Error('No image data returned from OpenAI edit');
+  }
+
+  private async generateImage(prompt: string): Promise<Buffer> {
+    // Try dall-e-3 with HD quality (best widely available)
     const response = await this.client.images.generate({
       model: 'dall-e-3',
       prompt,
@@ -77,7 +61,13 @@ export class OpenAIService implements ImageProvider {
     });
 
     const b64 = response.data?.[0]?.b64_json;
-    if (!b64) throw new Error('No image data returned from OpenAI images.generate');
+    if (!b64) throw new Error('No image data returned from OpenAI generate');
     return Buffer.from(b64, 'base64');
+  }
+
+  private async fetchImageUrl(url: string): Promise<Buffer> {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Failed to fetch image: ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
   }
 }
