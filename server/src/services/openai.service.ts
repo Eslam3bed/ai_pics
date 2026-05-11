@@ -51,11 +51,11 @@ export class OpenAIService implements ImageProvider {
   }
 
   private async generateImage(prompt: string): Promise<Buffer> {
-    // Try dall-e-3 with HD quality (best widely available)
+    // dall-e-3 with HD quality — use 1024x1024 for flexibility (prompt controls aspect ratio)
     const response = await this.client.images.generate({
       model: 'dall-e-3',
       prompt,
-      size: '1024x1792',
+      size: '1024x1024',
       quality: 'hd',
       response_format: 'b64_json',
     });
